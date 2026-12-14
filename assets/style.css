@@ -1,0 +1,889 @@
+/* =====================================================================
+   Image Processing Studio
+   Sections: 1 Theme · 2 Global · 3 Header · 4 Upload screen · 5 Layout
+             6 Navigation · 7 Settings column · 8 Preview column
+             9 Pipeline column · 10 Presets
+   Streamlit puts the key of a widget/container on its outer element as a
+   class (st.container(key="x") -> .st-key-x). Most rules below use that.
+   ===================================================================== */
+
+
+/* ---------- 1. Theme ---------- */
+
+:root {
+    --primary-color: #9475FF;
+    --primary-soft: #C6B3FF;
+    --primary-deep: #30264D;
+    --background-color: #080D1B;
+    --surface-color: #11182A;
+    --surface-raised: #1B2438;
+    --border-color: #252E43;
+    --text-color: #E8EAF6;
+    --muted-color: #929BB2;
+}
+
+
+/* ---------- 2. Global ---------- */
+
+[data-testid="stAppViewContainer"] {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+/* Hide Streamlit's own top bar (Deploy / menu) */
+[data-testid="stHeader"] {
+    display: none;
+}
+
+/* Remove default spacing and width limits */
+[data-testid="stMainBlockContainer"] {
+    max-width: 100%;
+    padding: 0 !important;
+    gap: 0;
+}
+
+
+/* ---------- 3. Header ---------- */
+
+.app-header {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 12px 28px;
+    margin: 0;
+    background-color: var(--background-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.app-header .brand-name {
+    font-size: 19px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+    color: var(--text-color);
+    margin: 0 !important;
+    padding: 0 !important;
+    letter-spacing: -0.4px;
+}
+
+.brand-accent {
+    color: var(--primary-color);
+}
+
+
+/* ---------- 4. Upload screen ---------- */
+
+.hero-section {
+    text-align: center;
+    padding: 65px 20px 38px;
+}
+
+.hero-title {
+    font-size: 40px !important;
+    font-weight: 750 !important;
+    line-height: 1.3 !important;
+    color: var(--text-color);
+    margin: 0 !important;
+}
+
+.hero-title span {
+    color: var(--primary-color);
+}
+
+.upload-caption {
+    text-align: center;
+    color: var(--muted-color);
+    font-size: 11px;
+    margin-top: 18px;
+}
+
+/* Upload box */
+
+[data-testid="stFileUploader"] {
+    max-width: 790px;
+    margin: 0 auto;
+    background-color: var(--surface-color);
+    border: 1px dashed var(--primary-color);
+    border-radius: 18px;
+    padding: 35px 24px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: #B09AFF;
+    background-color: #151E33;
+}
+
+[data-testid="stFileUploader"] section {
+    background-color: transparent;
+    border: none;
+}
+
+/* Centered content */
+
+[data-testid="stFileUploaderDropzone"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+[data-testid="stFileUploaderDropzone"] > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+[data-testid="stFileUploaderDropzone"]::after {
+    content: "Choose an image from your device to get started.";
+    display: block;
+    text-align: center;
+    color: var(--muted-color);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 1px;
+}
+
+/* Hide the default file size limit */
+
+[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzoneInstructions"] small,
+[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzoneInstructions"] span {
+    display: none !important;
+}
+
+/* Upload button */
+
+[data-testid="stFileUploaderDropzone"] button {
+    margin: 0 auto !important;
+    background-color: var(--primary-color) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 12px 34px !important;
+    min-width: 130px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button:hover {
+    background-color: #8060F0 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(148, 117, 255, 0.3);
+}
+
+
+/* ---------- 5. Layout: the four columns ---------- */
+
+/* Each column is found through a keyed container inside it, so these rules
+   never leak into other st.columns() calls. */
+
+[data-testid="stColumn"]:has(.st-key-nav_panel) {
+    padding: 25px 12px 0 10px;
+    border-right: 1px solid var(--border-color);
+}
+
+[data-testid="stColumn"]:has(.st-key-settings_panel) {
+    padding: 20px 16px 0 6px;
+    border-right: 1px solid var(--border-color);
+}
+
+[data-testid="stColumn"]:has(.st-key-preview_toolbar) {
+    padding: 16px 20px 0;
+}
+
+[data-testid="stColumn"]:has(.st-key-pipeline_panel) {
+    padding: 20px 20px 0 6px;
+}
+
+/* Preview and pipeline stay in view while the settings column scrolls
+   (only on windows tall enough to fit them) */
+@media (min-height: 760px) {
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-preview_toolbar) {
+        align-items: stretch !important;
+    }
+
+    [data-testid="stColumn"]:has(.st-key-preview_toolbar),
+    [data-testid="stColumn"]:has(.st-key-pipeline_panel) {
+        align-self: stretch !important;
+    }
+
+    [data-testid="stColumn"]:has(.st-key-preview_toolbar) > :first-child,
+    [data-testid="stColumn"]:has(.st-key-pipeline_panel) > :first-child {
+        position: sticky;
+        top: 0.75rem;
+    }
+}
+
+
+/* ---------- 6. Navigation column ---------- */
+
+.st-key-nav_panel button {
+    width: 78px !important;
+    height: 78px !important;
+    padding: 8px 4px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+}
+
+.st-key-nav_panel button > div {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+}
+
+.st-key-nav_panel button p {
+    font-size: 11px !important;
+    margin: 0 !important;
+}
+
+/* Active */
+.st-key-nav_panel button[kind="primary"],
+.st-key-nav_panel [data-testid="stBaseButton-primary"] {
+    background-color: var(--primary-deep) !important;
+    border: 1px solid var(--primary-color) !important;
+    color: var(--primary-soft) !important;
+}
+
+/* Inactive */
+.st-key-nav_panel button[kind="secondary"],
+.st-key-nav_panel [data-testid="stBaseButton-secondary"] {
+    background-color: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--muted-color) !important;
+}
+
+.st-key-nav_panel button:hover {
+    background-color: var(--surface-raised) !important;
+    border-color: #45405F !important;
+    color: var(--text-color) !important;
+}
+
+
+/* ---------- 7. Settings column ---------- */
+
+/* Panel header (shared with the pipeline column) */
+
+.panel-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.panel-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.panel-eyebrow {
+    color: var(--muted-color);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.panel-title {
+    color: var(--text-color);
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.panel-divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 18px 0 22px;
+}
+
+.count-badge {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: var(--primary-deep);
+    border: 1px solid rgba(148, 117, 255, 0.55);
+    color: var(--primary-soft);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Undo / Redo */
+
+.st-key-undo_button button,
+.st-key-redo_button button {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 6px 6px 6px 2px !important;
+    border-radius: 9px !important;
+    background-color: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--muted-color) !important;
+}
+
+.st-key-undo_button button:hover,
+.st-key-redo_button button:hover {
+    background-color: var(--primary-deep) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-soft) !important;
+}
+
+.st-key-undo_button button:disabled,
+.st-key-redo_button button:disabled {
+    opacity: 0.35;
+}
+
+/* Accordions (Transform, Color & Tone, ...) */
+
+[data-testid="stExpander"] {
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+[data-testid="stExpander"] summary {
+    padding: 12px 14px;
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+[data-testid="stExpander"] summary:hover {
+    color: var(--primary-soft);
+}
+
+[data-testid="stExpander"] summary svg {
+    color: var(--muted-color);
+}
+
+[data-testid="stExpander"]:has(details[open]) {
+    background-color: #17152A;
+    border-color: #55427F;
+}
+
+[data-testid="stExpander"]:has(details[open]) summary {
+    background-color: #211B38;
+    color: var(--primary-soft);
+}
+
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+    padding: 4px 14px 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+
+/* ---------- 8. Preview column ---------- */
+
+/* Toolbar: [ file info ............ zoom ] */
+
+.st-key-preview_toolbar {
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 16px;
+    margin-bottom: 14px;
+}
+
+.st-key-preview_toolbar > *:nth-child(1) { justify-self: start; min-width: 0; }
+.st-key-preview_toolbar > *:nth-child(2) { justify-self: end; }
+
+/* File information: one row, never wraps, long names get "..." */
+
+.st-key-file_info {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.st-key-file_info > * {
+    min-width: 0;
+}
+
+.st-key-file_info [data-testid="stMarkdown"],
+.st-key-file_info [data-testid="stMarkdownContainer"] {
+    margin: 0 !important;
+    min-width: 0;
+}
+
+.st-key-file_info [data-testid="stMarkdownContainer"] {
+    display: flex;
+    align-items: center;
+}
+
+/* Icon tile, same height as the other two boxes */
+.st-key-file_info [data-testid="stMarkdownContainer"]:has(> p) {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: #0D1324;
+}
+
+.st-key-file_info [data-testid="stMarkdownContainer"] p {
+    margin: 0 !important;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--primary-color);
+}
+
+.toolbar-file {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.toolbar-file-name {
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toolbar-file-size {
+    color: var(--muted-color);
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+/* The two "pill" boxes: Compare/Preview switch and zoom */
+
+.st-key-mode_box,
+.st-key-zoom_box {
+    height: 38px;
+    box-sizing: border-box;
+    padding: 3px !important;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    justify-content: center;
+}
+
+/* Compare / Preview switch: floats at the top center of the canvas */
+
+.st-key-mode_box {
+    position: absolute !important;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 230px !important;
+    background-color: rgba(13, 19, 36, 0.85) !important;
+    backdrop-filter: blur(8px);
+}
+
+.st-key-mode_box [data-testid="stButtonGroup"] {
+    gap: 2px !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.st-key-mode_box button {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 12px !important;
+    border: 1px solid transparent !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--muted-color) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+.st-key-mode_box button:hover {
+    color: var(--text-color) !important;
+    background-color: var(--surface-raised) !important;
+}
+
+.st-key-mode_box button[data-testid="stBaseButton-segmented_controlActive"],
+.st-key-mode_box button[kind="segmented_controlActive"] {
+    background-color: var(--primary-deep) !important;
+    border-color: rgba(148, 117, 255, 0.55) !important;
+    color: var(--primary-soft) !important;
+}
+
+/* Zoom: [ - | 74% | + ] */
+
+.st-key-zoom_box {
+    background-color: #0D1324;
+    align-items: center !important;
+    gap: 0 !important;
+}
+
+.st-key-zoom_box [data-testid="stButton"] button {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    color: var(--muted-color) !important;
+}
+
+.st-key-zoom_box [data-testid="stButton"] button:hover {
+    background-color: var(--surface-raised) !important;
+    color: var(--text-color) !important;
+}
+
+.st-key-zoom_box [data-testid="stButton"] button svg {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.st-key-zoom_box [data-testid="stMarkdown"],
+.st-key-zoom_box [data-testid="stMarkdownContainer"] {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.st-key-zoom_box [data-testid="stMarkdownContainer"] p {
+    margin: 0 !important;
+}
+
+.st-key-zoom_box .zoom-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 46px;
+    height: 20px;
+    line-height: 1;
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 600;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+}
+
+/* Canvas: checkerboard background with the before/after iframe inside */
+
+.st-key-canvas {
+    position: relative;
+    padding: 0 !important;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background-color: #070B16;
+    background-image:
+        linear-gradient(45deg, #0C1224 25%, transparent 25%, transparent 75%, #0C1224 75%),
+        linear-gradient(45deg, #0C1224 25%, transparent 25%, transparent 75%, #0C1224 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+}
+
+.st-key-canvas iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent !important;
+    color-scheme: normal;
+    /* the canvas height follows the window */
+    height: calc(100vh - 190px) !important;
+    min-height: 420px;
+}
+
+/* Replace image */
+
+.st-key-replace_image button {
+    background-color: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--muted-color) !important;
+    border-radius: 10px !important;
+}
+
+.st-key-replace_image button:hover {
+    border-color: var(--primary-color) !important;
+    color: var(--primary-soft) !important;
+}
+
+
+/* ---------- 9. Pipeline column ---------- */
+
+/* Clear button, right-aligned */
+
+.st-key-clear_button [data-testid="stButton"] {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.st-key-clear_button button {
+    min-height: 0 !important;
+    padding: 2px 6px !important;
+    color: var(--muted-color) !important;
+    font-size: 12px !important;
+}
+
+.st-key-clear_button button:hover:not(:disabled) {
+    color: var(--primary-soft) !important;
+    background: transparent !important;
+}
+
+.st-key-clear_button button:disabled {
+    opacity: 0.35;
+}
+
+/* The steps scroll inside their own area */
+
+.st-key-steps_scroll {
+    max-height: max(140px, calc(100vh - 620px));
+    overflow-y: auto;
+    gap: 0.5rem !important;
+    padding-right: 2px;
+}
+
+/* One step card: [number] [icon] [title + detail] [remove] */
+
+[class*="st-key-step_"] {
+    flex-wrap: nowrap !important;
+    padding: 8px 8px 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--surface-color);
+}
+
+[class*="st-key-step_"] [data-testid="stMarkdown"],
+[class*="st-key-step_"] [data-testid="stMarkdownContainer"] {
+    margin: 0 !important;
+}
+
+/* Icon */
+[class*="st-key-step_"] [data-testid="stMarkdownContainer"] p {
+    margin: 0 !important;
+    color: var(--primary-color);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.step-index {
+    width: 16px;
+    text-align: center;
+    color: var(--muted-color);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.step-text {
+    min-width: 0;
+}
+
+.step-title {
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.step-detail {
+    margin-top: 2px;
+    color: var(--muted-color);
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+[class*="st-key-remove_"] button {
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    color: var(--muted-color) !important;
+}
+
+[class*="st-key-remove_"] button:hover {
+    color: var(--text-color) !important;
+    background-color: var(--surface-raised) !important;
+}
+
+/* Output settings */
+
+.st-key-output_box {
+    border-radius: 10px;
+    background-color: var(--surface-color);
+}
+
+.output-row {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted-color);
+    font-size: 12px;
+    padding-top: 8px;
+    padding-bottom: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Buttons */
+
+.st-key-process_button button {
+    background-color: #7C5CF0 !important;
+    border: 1px solid var(--primary-color) !important;
+    color: #FFFFFF !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+}
+
+.st-key-process_button button:hover {
+    background-color: #8060F0 !important;
+    box-shadow: 0 4px 14px rgba(148, 117, 255, 0.3);
+}
+
+.st-key-reset_button button,
+.st-key-download_button button {
+    background-color: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--muted-color) !important;
+    border-radius: 10px !important;
+}
+
+.st-key-reset_button button:hover {
+    border-color: var(--primary-color) !important;
+    color: var(--primary-soft) !important;
+}
+
+/* Status line under the buttons */
+
+.status-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 4px;
+    color: var(--muted-color);
+    font-size: 11px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--muted-color);
+}
+
+.status-line.done { color: #7FD6A5; }
+.status-line.done .status-dot { background-color: #4CC38A; }
+
+.status-line.stale { color: #E5B567; }
+.status-line.stale .status-dot { background-color: #E5A93C; }
+
+
+/* ---------- 10. Presets tab ---------- */
+
+.st-key-surprise_button button {
+    background-color: var(--primary-deep) !important;
+    border: 1px solid var(--primary-color) !important;
+    color: var(--primary-soft) !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+}
+
+.st-key-surprise_button button:hover {
+    background-color: #3A2D5E !important;
+    box-shadow: 0 4px 14px rgba(148, 117, 255, 0.3);
+}
+
+/* One preset card: [icon] [title + chain of operations] [apply] */
+
+[class*="st-key-preset_"] {
+    flex-wrap: nowrap !important;
+    padding: 10px 8px 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--surface-color);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+[class*="st-key-preset_"]:hover {
+    border-color: #55427F;
+    background-color: #151B30;
+}
+
+[class*="st-key-preset_"] [data-testid="stMarkdown"],
+[class*="st-key-preset_"] [data-testid="stMarkdownContainer"] {
+    margin: 0 !important;
+}
+
+/* Icon */
+[class*="st-key-preset_"] [data-testid="stMarkdownContainer"] p {
+    margin: 0 !important;
+    color: var(--primary-color);
+    font-size: 20px;
+    line-height: 1;
+}
+
+.preset-text {
+    min-width: 0;
+}
+
+.preset-title {
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.preset-detail {
+    margin-top: 3px;
+    color: var(--muted-color);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+[class*="st-key-apply_"] button {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    color: var(--muted-color) !important;
+}
+
+[class*="st-key-apply_"] button:hover {
+    color: var(--primary-soft) !important;
+    background-color: var(--surface-raised) !important;
+}
+
+
+/* ---------- Row alignment (steps and presets) ----------
+   The keyed element container is the flex item of the row, so the action
+   button is pushed to the right edge and the text takes the remaining width. */
+
+[class*="st-key-apply_"],
+[class*="st-key-remove_"] {
+    margin-left: auto !important;
+    flex: 0 0 auto !important;
+}
+
+[class*="st-key-preset_"] [data-testid="stElementContainer"]:has(.preset-text),
+[class*="st-key-preset_"] [data-testid="stMarkdown"]:has(.preset-text),
+[class*="st-key-step_"] [data-testid="stElementContainer"]:has(.step-text),
+[class*="st-key-step_"] [data-testid="stMarkdown"]:has(.step-text) {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}
